@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>妈妈生日快乐 - 爱的祝福</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* 避免拖动文字影响体验，但不影响点击 */
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', '华文楷书', 'Microsoft YaHei', cursive, sans-serif;
+            background: linear-gradient(145deg, #ffdde1 0%, #ee9ca7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 主容器 - 页面切换效果 */
+        .page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            overflow-y: auto;
+            overflow-x: hidden;
+            backface-visibility: hidden;
+        }
+
+        #page1 {
+            background: radial-gradient(circle at 10% 30%, rgba(255, 215, 215, 0.8), rgba(255, 200, 210, 0.9));
+            z-index: 2;
+        }
+
+        #page2 {
+            background: linear-gradient(135deg, #fff0f5, #ffe6f0);
+            z-index: 1;
+            transform: translateX(100%);
+            box-shadow: -5px 0 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 显示第二页 */
+        body.show-page2 #page1 {
+            transform: translateX(-30%);
+            filter: blur(4px);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        body.show-page2 #page2 {
+            transform: translateX(0);
+            z-index: 10;
+        }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #ffcdd9;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ff8095;
+            border-radius: 10px;
+        }
+
+        /* 一级页面内容 */
+        .home-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+
+        /* 祝福弹窗卡片区域 - 动态小弹窗 */
+        .floating-blessings {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+            z-index: 5;
+        }
+
+        .bubble-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            padding: 0.8rem 1.6rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #c94f6b;
+            box-shadow: 0 12px 25px rgba(255, 105, 130, 0.3);
+            border: 1px solid rgba(255, 220, 220, 0.8);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            animation: floatSoft 3s infinite ease-in-out;
+            font-family: inherit;
+        }
+
+        .bubble-card:hover {
+            transform: scale(1.1);
+            background: #ffeef2;
+            box-shadow: 0 18px 30px rgba(255, 80, 110, 0.5);
+        }
+
+        /* 不同弹窗延迟不同浮动 */
+        .bubble-card:nth-child(1) { animation-delay: 0s; }
+        .bubble-card:nth-child(2) { animation-delay: 0.4s; }
+        .bubble-card:nth-child(3) { animation-delay: 0.8s; }
+        .bubble-card:nth-child(4) { animation-delay: 0.2s; }
+        .bubble-card:nth-child(5) { animation-delay: 0.6s; }
+        .bubble-card:nth-child(6) { animation-delay: 1s; }
+
+        @keyframes floatSoft {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* 动态高级爱心容器 */
+        .heart-wrapper {
+            margin: 2rem 0;
+            cursor: pointer;
+            transition: transform 0.3s;
+            filter: drop-shadow(0 10px 15px rgba(210, 60, 90, 0.4));
+        }
+
+        .heart-wrapper:hover {
+            transform: scale(1.05);
+        }
+
+        .dynamic-heart {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            animation: pulseHeart 1.2s infinite alternate ease-in-out;
+        }
+
+        /* 绘制标准爱心 */
+        .heart-shape {
+            position: absolute;
+            width: 150px;
+            height: 135px;
+            top: 0;
+            left: 0;
+            transform: scale(0.9);
+        }
+
+        .heart-shape:before,
+        .heart-shape:after {
+            content: "";
+            position: absolute;
+            width: 75px;
+            height: 120px;
+            background: #ff3366;
+            border-radius: 75px 75px 0 0;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+            box-shadow: 0 0 20px #ff8095, inset 0 0 8px rgba(255, 255, 200, 0.8);
+        }
+
+        .heart-shape:before {
+            left: 75px;
+            transform: rotate(45deg);
+            transform-origin: 0 100%;
+            background: #ff4d6d;
+        }
+
+        .heart-shape:after {
+            left: 0;
+            transform: rotate(-45deg);
+            transform-origin: 100% 100%;
+            background: #ff4d6d;
+        }
+
+        /* 爱心内部流动光效 + 粒子 */
+        .glow-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,200,220,0.6) 0%, rgba(255,100,130,0) 80%);
+            border-radius: 50%;
+            mix-blend-mode: overlay;
+            animation: glowPulse 1.5s infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes pulseHeart {
+            0% { transform: scale(0.96); opacity: 0.9; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        @keyframes glowPulse {
+            0% { opacity: 0.3; transform: scale(0.9); }
+            100% { opacity: 0.8; transform: scale(1.2); }
+        }
+
+        /* 爱心周围粒子 (小光点) */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #ff99aa;
+            border-radius: 50%;
+            opacity: 0;
+            animation: floatParticle 2.5s infinite;
+        }
+
+        @keyframes floatParticle {
+            0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+            20% { opacity: 0.9; }
+            80% { opacity: 0.6; }
+            100% { transform: translate(var(--tx, 30px), var(--ty, -40px)) scale(1.2); opacity: 0; }
+        }
+
+        /* 提示文字 */
+        .click-hint {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            background: rgba(255,255,230,0.7);
+            backdrop-filter: blur(4px);
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: #b83b5e;
+            font-weight: 500;
+            letter-spacing: 2px;
+        }
+
+        /* 二级页面样式 - 充满祝福气氛 */
+        .second-container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 2rem 1.8rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .blessing-title {
+            font-size: 2.5rem;
+            text-align: center;
+            color: #e86f8f;
+            text-shadow: 2px 2px 10px rgba(255,180,190,0.8);
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            animation: fadeInDown 0.8s;
+        }
+
+        .blessing-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+            margin: 2rem 0;
+        }
+
+        .blessing-item {
+            background: rgba(255, 240, 245, 0.9);
+            backdrop-filter: blur(4px);
+            border-radius: 55px;
+            padding: 1rem 1.8rem;
+            font-size: 1.3rem;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border-left: 12px solid #ff99aa;
+            transition: all 0.3s;
+            animation: slideUp 0.5s backwards;
+            font-weight: 500;
+            color: #ac3f60;
+        }
+
+        .blessing-item:nth-child(1) { animation-delay: 0.1s; }
+        .blessing-item:nth-child(2) { animation-delay: 0.2s; }
+        .blessing-item:nth-child(3) { animation-delay: 0.3s; }
+        .blessing-item:nth-child(4) { animation-delay: 0.4s; }
+        .blessing-item:nth-child(5) { animation-delay: 0.5s; }
+        .blessing-item:nth-child(6) { animation-delay: 0.6s; }
+
+        .blessing-item:hover {
+            transform: translateX(8px) scale(1.02);
+            background: #fff0f3;
+            border-left-color: #ff4d6d;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .back-home-btn {
+            background: #ffb7c5;
+            border: none;
+            color: #882c48;
+            font-size: 1.1rem;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 2rem;
+            align-self: center;
+            transition: all 0.2s;
+            box-shadow: 0 6px 0 #b34e6b;
+            font-family: inherit;
+        }
+
+        .back-home-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #b34e6b;
+        }
+
+        /* 飘落花瓣效果 (气氛增强) */
+        .petal {
+            position: fixed;
+            top: -20px;
+            z-index: 999;
+            pointer-events: none;
+            font-size: 20px;
+            opacity: 0.6;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 550px) {
+            .bubble-card { font-size: 0.9rem; padding: 0.5rem 1.2rem; }
+            .dynamic-heart { width: 110px; height: 110px; }
+            .heart-shape { transform: scale(0.7); left: -10px; top: -10px; }
+            .blessing-item { font-size: 1rem; }
+            .blessing-title { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 一级页面：首页 -->
+    <div id="page1" class="page">
+        <div class="home-container">
+            <!-- 动态弹窗祝福语集合 -->
+            <div class="floating-blessings">
+                <div class="bubble-card">🎂 身体健康 💪</div>
+                <div class="bubble-card">🌸 工作顺利 📈</div>
+                <div class="bubble-card">😊 开开心心 🥳</div>
+                <div class="bubble-card">💖 青春永驻 ✨</div>
+                <div class="bubble-card">🍀 平安喜乐 🍃</div>
+                <div class="bubble-card">🌹 万事胜意 🌟</div>
+            </div>
+
+            <!-- 动态高级爱心，点击进入二级目录 -->
+            <div class="heart-wrapper" id="heartEntrance">
+                <div class="dynamic-heart">
+                    <div class="heart-shape"></div>
+                    <div class="glow-effect"></div>
+                    <div class="particles" id="particleContainer"></div>
+                </div>
+            </div>
+            <div class="click-hint">
+                ❤️ 点击爱心，写给妈妈的悄悄话 ❤️
+            </div>
+            <!-- 额外氛围装饰 -->
+        </div>
+    </div>
+
+    <!-- 二级页面：祝福妈妈的生日快乐话语 -->
+    <div id="page2" class="page">
+        <div class="second-container">
+            <div class="blessing-title">
+                🌷 给亲爱的妈妈 🌷<br>
+                <span style="font-size: 1.3rem;">生日快乐</span>
+            </div>
+            <div class="blessing-grid">
+                <div class="blessing-item">✨ 妈妈，愿岁月温柔待您，笑容永远像花儿一样绽放 ✨</div>
+                <div class="blessing-item">🎀 感谢您用爱编织我的成长，您是我生命中最温暖的港湾 🎀</div>
+                <div class="blessing-item">🌼 每一句叮咛都藏着世间最深的爱，祝妈妈每天都被幸福包围 🌼</div>
+                <div class="blessing-item">💝 您是超人，也是最美的女神，愿快乐与您常相伴 💝</div>
+                <div class="blessing-item">🍰 无论几岁，您永远是我们最爱的妈妈，生日快乐，健康长寿 🍰</div>
+                <div class="blessing-item">🌈 希望妈妈少操心，多享福，吃得好睡得香，天天喜洋洋 🌈</div>
+            </div>
+            <button class="back-home-btn" id="backHomeBtn">🏠 返回首页，继续祝福 🏠</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // 创建飘落花瓣 (增加浪漫祝福气氛)
+            function createPetal() {
+                const petal = document.createElement('div');
+                petal.classList.add('petal');
+                const flowers = ['🌸', '🌺', '🌼', '🌷', '🌸', '💮', '🌸', '❤️', '🎂'];
+                petal.innerHTML = flowers[Math.floor(Math.random() * flowers.length)];
+                const size = Math.random() * 18 + 14;
+                petal.style.fontSize = size + 'px';
+                petal.style.left = Math.random() * window.innerWidth + 'px';
+                petal.style.animationDuration = Math.random() * 5 + 4 + 's';
+                petal.style.opacity = Math.random() * 0.6 + 0.3;
+                petal.style.transform = `rotate(${Math.random() * 360}deg)`;
+                document.body.appendChild(petal);
+                setTimeout(() => {
+                    if(petal && petal.remove) petal.remove();
+                }, 8000);
+            }
+            // 控制花瓣生成间隔
+            let petalInterval;
+            function startPetals() {
+                if(petalInterval) clearInterval(petalInterval);
+                petalInterval = setInterval(() => {
+                    if(document.visibilityState === 'visible') {
+                        createPetal();
+                    }
+                }, 600);
+            }
+            function stopPetals() {
+                if(petalInterval) {
+                    clearInterval(petalInterval);
+                    petalInterval = null;
+                }
+            }
+            startPetals();
+
+            // 爱心周围的粒子效果 (更高级动态)
+            const particleContainer = document.getElementById('particleContainer');
+            function generateHeartParticles() {
+                if(!particleContainer) return;
+                // 清除旧粒子
+                particleContainer.innerHTML = '';
+                const particleCount = 24;
+                for(let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('particle');
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = 50 + Math.random() * 40;
+                    const tx = Math.cos(angle) * radius * (Math.random() > 0.5 ? 1 : -1);
+                    const ty = Math.sin(angle) * radius - 20;
+                    particle.style.setProperty('--tx', tx + 'px');
+                    particle.style.setProperty('--ty', ty + 'px');
+                    particle.style.left = '50%';
+                    particle.style.top = '50%';
+                    particle.style.transform = 'translate(-50%, -50%)';
+                    particle.style.animationDelay = Math.random() * 2 + 's';
+                    particle.style.animationDuration = 1.8 + Math.random() * 1.2 + 's';
+                    particleContainer.appendChild(particle);
+                }
+            }
+            generateHeartParticles();
+            // 定期更新粒子动态，使爱心周围始终有漂浮光点
+            setInterval(() => {
+                if(document.getElementById('page1') && !document.body.classList.contains('show-page2')) {
+                    generateHeartParticles();
+                }
+            }, 4000);
+
+            // 控制页面切换: 点击爱心进入第二页
+            const heartEntrance = document.getElementById('heartEntrance');
+            const backBtn = document.getElementById('backHomeBtn');
+            const bodyEl = document.body;
+
+            function showPage2() {
+                bodyEl.classList.add('show-page2');
+                // 增加轻微震动反馈（可选）
+                // 停止一级的粒子刷新不停止，但无影响
+            }
+            function showPage1() {
+                bodyEl.classList.remove('show-page2');
+                // 重新刷新一下爱心粒子让一级页面更生动
+                generateHeartParticles();
+            }
+
+            heartEntrance.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPage2();
+                // 附加触感反馈（震动，如果支持）
+                if(navigator.vibrate) navigator.vibrate(50);
+            });
+            backBtn.addEventListener('click', () => {
+                showPage1();
+                if(navigator.vibrate) navigator.vibrate(30);
+            });
+
+            // 增加首页祝福弹窗点击额外小惊喜：点击任意祝福语会有一个迷你飘心和声音拟态(控制台无声音但可显示动画)
+            const bubbleCards = document.querySelectorAll('.bubble-card');
+            bubbleCards.forEach(card => {
+                card.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    // 创建浮动小心形
+                    const miniHeart = document.createElement('div');
+                    miniHeart.innerHTML = '💖';
+                    miniHeart.style.position = 'fixed';
+                    miniHeart.style.left = e.clientX + 'px';
+                    miniHeart.style.top = e.clientY + 'px';
+                    miniHeart.style.fontSize = '26px';
+                    miniHeart.style.pointerEvents = 'none';
+                    miniHeart.style.zIndex = '10000';
+                    miniHeart.style.animation = 'floatSoft 0.8s ease-out forwards';
+                    miniHeart.style.opacity = '1';
+                    document.body.appendChild(miniHeart);
+                    setTimeout(() => {
+                        miniHeart.remove();
+                    }, 800);
+                    // 改变文字短暂强调效果
+                    const originalText = card.innerText;
+                    card.style.transform = 'scale(1.15)';
+                    setTimeout(() => {
+                        card.style.transform = '';
+                    }, 200);
+                });
+            });
+
+            // 当滚动或者调整窗口大小时重新调整花瓣，不做多余事情
+            window.addEventListener('resize', () => {
+                // 无需额外处理
+            });
+
+            // 预置一些额外祝福氛围：鼠标移动到爱心上，显示提示，爱心高级流动光效（CSS已有）
+            // 动态调整爱心内部 glow 的强度，通过添加类实现呼吸感
+            const heartShapeDiv = document.querySelector('.dynamic-heart');
+            if(heartShapeDiv) {
+                let glowIntensity = 0;
+                // 增加动态光晕扫过效果
+                setInterval(() => {
+                    if(!bodyEl.classList.contains('show-page2')) {
+                        const glow = document.querySelector('.glow-effect');
+                        if(glow) {
+                            let scale = 0.95 + Math.sin(Date.now() / 500) * 0.08;
+                            glow.style.transform = `scale(${scale})`;
+                        }
+                    }
+                }, 100);
+            }
+
+            // 控制二级页面滚动体验
+            // 增加手动控制页面切换时也播放简单的祝福音感无音频，不涉及权限
+
+            // 随机生成一朵特别的花瓣加强祝福气氛
+            for(let i=0;i<6;i++) {
+                setTimeout(() => createPetal(), i * 300);
+            }
+
+            // 附加 "妈妈生日快乐" 的隐藏特效: 在二级页面标题上增加光晕动画
+            const secondTitle = document.querySelector('.blessing-title');
+            if(secondTitle) {
+                setInterval(() => {
+                    if(bodyEl.classList.contains('show-page2')) {
+                        secondTitle.style.textShadow = `2px 2px ${Math.sin(Date.now() / 300) * 5 + 5}px #ffb3c6`;
+                    } else {
+                        secondTitle.style.textShadow = '2px 2px 10px rgba(255,180,190,0.8)';
+                    }
+                }, 200);
+            }
+
+            // 页面离开时保留花瓣, 不用停止, 用户体验好
+            // 同时也让二级页面的祝福卡片带有动态轻微波纹
+            const blessingItems = document.querySelectorAll('.blessing-item');
+            blessingItems.forEach(item => {
+                item.addEventListener('mouseenter', () => {
+                    item.style.backgroundColor = '#fff0fa';
+                    item.style.transform = 'translateX(12px) scale(1.02)';
+                });
+                item.addEventListener('mouseleave', () => {
+                    item.style.backgroundColor = '';
+                    item.style.transform = '';
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
