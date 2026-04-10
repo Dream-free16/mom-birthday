@@ -314,7 +314,7 @@
             💖 每一次触碰，都是爱的祝福 💖
         </div>
         <div id="autoTimerHint" style="margin-top: 18px; font-size: 0.85rem; background: rgba(255,245,230,0.7); padding: 5px 16px; border-radius: 60px; color:#b35734;">
-            ⏰ 15秒后自动开启祝福
+            ⏰ 10秒后自动开启祝福
         </div>
     </div>
 
@@ -345,7 +345,8 @@
                 您的健康是我最大的心愿，看着您偶尔露出的倦容，我总忍不住心疼。希望时光能对您更温柔一些，愿您少些操劳，多些快乐。请您一定要好好照顾自己，多休息，常欢笑。愿岁月不败美人，您永远是我们心中最美丽的女神。<br><br>
                 妈妈，谢谢您无私的爱与包容。每一次我遇到挫折，您总给我力量和勇气；每一次我取得进步，您比我还高兴。您的爱像春雨，润物无声。在这个特别的日子，我想对您说：今后的日子，换我来守护您。带您去看山看海，尝遍美食，让您每天都开开心心。<br><br>
                 祝您生日快乐，不止今天，而是生命中的每一天都平安喜乐。愿您身体永远硬朗，心情永远明媚，被幸福紧紧拥抱。妈妈，我们永远爱您！❤️<br><br>
-                愿您永远年轻美丽，笑颜如花，岁岁常欢愉，年年皆胜意。妈妈，您的笑容是我生命中最温暖的阳光。愿时光善待您，愿您永远被岁月温柔以待。祝您身体康健，每一天都幸福快乐！
+                愿您永远年轻美丽，笑颜如花，岁岁常欢愉，年年皆胜意。妈妈，您的笑容是我生命中最温暖的阳光。愿时光善待您，愿您永远被岁月温柔以待。祝您身体康健，每一天都幸福快乐！<br><br>
+                妈妈，您的爱如春风化雨，润泽我心。愿您每一天都充满阳光和欢笑，我们永远爱您！
             </div>
             <div class="signature">
                 —— 您最爱的孩子 敬上
@@ -465,7 +466,7 @@
         const autoTimerHint = document.getElementById('autoTimerHint');
         
         // 全局控制定时器
-        let firstPageAutoTimer = null;      // 15秒自动触发弹窗
+        let firstPageAutoTimer = null;      // 10秒自动触发弹窗
         let modalAutoTimer = null;           // 弹窗内6.6秒自动关闭并进入第二页
         let isTransitioning = false;         // 防止重复触发
         let modalVisible = false;             // 弹窗是否可见
@@ -485,7 +486,6 @@
             if(autoTimerHint) autoTimerHint.innerText = `⏰ ${secondsLeft}秒后自动开启祝福`;
             if(countdownInterval) clearInterval(countdownInterval);
             countdownInterval = setInterval(() => {
-                // 只有第一页活跃且没有弹窗显示且未跳转时才更新倒计时
                 const page1Active = page1.classList.contains('active');
                 if(page1Active && !modalVisible && !isTransitioning) {
                     secondsLeft--;
@@ -496,7 +496,6 @@
                         if(autoTimerHint) autoTimerHint.innerText = `⏰ ${secondsLeft}秒后自动开启祝福`;
                     }
                 } else if(!page1Active || modalVisible) {
-                    // 如果页面不再活跃或弹窗已显示，停止倒计时更新
                     clearInterval(countdownInterval);
                     countdownInterval = null;
                 }
@@ -525,10 +524,9 @@
             if(modalAutoTimer) clearTimeout(modalAutoTimer);
             modalAutoTimer = setTimeout(() => {
                 if(modalVisible) {
-                    // 自动关闭弹窗并跳转到第二页
                     closeModalAndGoToPage2();
                 }
-            }, 6600); // 6.6秒
+            }, 6600);
             
             // 点击关闭按钮的行为（立即进入第二页，清除自动定时器）
             const onCloseClick = () => {
@@ -541,7 +539,7 @@
             };
             closeModalBtn.addEventListener('click', onCloseClick);
             
-            // 点击模态背景也可关闭（可选，但为了方便，背景关闭同样进入信件，但不影响体验）
+            // 点击模态背景也可关闭
             const onOverlayClose = (e) => {
                 if(e.target === modal) {
                     if(modalAutoTimer) clearTimeout(modalAutoTimer);
@@ -550,8 +548,6 @@
                 }
             };
             modal.addEventListener('click', onOverlayClose);
-            
-            // 保存一下当前监听以便后续清理，不过切换页面后也无大碍
         }
         
         // 关闭弹窗并进入信件第二页
@@ -559,33 +555,27 @@
             if(!modalVisible) return;
             modal.classList.remove('show');
             modalVisible = false;
-            // 切换到第二页面
             if(page1.classList.contains('active')) {
                 page1.classList.remove('active');
                 page2.classList.add('active');
-                // 进入第二页时生成额外浮窗气氛
                 for(let i=0;i<8;i++) setTimeout(()=>createFestiveFloat(), i*160);
                 window.scrollTo(0,0);
             }
             isTransitioning = false;
-            // 清理弹窗残留计时器
             if(modalAutoTimer) {
                 clearTimeout(modalAutoTimer);
                 modalAutoTimer = null;
             }
         }
         
-        // 爱心点击触发（清除第一页自动定时器，立即显示弹窗）
+        // 爱心点击触发
         function onHeartClick() {
             if(isTransitioning) return;
             if(modalVisible) return;
-            // 如果第一页非活跃则忽略
             if(!page1.classList.contains('active')) return;
-            // 清除第一页的自动倒计时
             clearFirstPageTimer();
             if(countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
             if(autoTimerHint) autoTimerHint.innerText = `❤️ 爱心开启祝福 ❤️`;
-            // 展示弹窗并启动6.6秒逻辑
             showCongratsModalAndSchedule();
         }
         
@@ -598,59 +588,41 @@
             heartBtn.click();
         });
         
-        // 第一页15秒后自动进入弹窗（如果用户无操作）
+        // 第一页10秒后自动进入弹窗
         function scheduleFirstPageAutoEnter() {
             clearFirstPageTimer();
             firstPageAutoTimer = setTimeout(() => {
-                // 只有在第一页活跃、没有弹窗、没有正在过渡、也没有第二页激活时，才自动进入弹窗
                 if(page1.classList.contains('active') && !modalVisible && !isTransitioning && !page2.classList.contains('active')) {
                     if(autoTimerHint) autoTimerHint.innerText = `✨ 自动开启祝福 ✨`;
                     showCongratsModalAndSchedule();
                 }
-            }, 5200); // 15秒
+            }, 10000);
         }
         
         // 从第二页返回第一页时重置所有自动定时器与倒计时
         const backBtn = document.getElementById('backToHeart');
         backBtn.addEventListener('click', () => {
             if(!page2.classList.contains('active')) return;
-            // 清理第二页浮窗
             clearFestiveFloats();
             page2.classList.remove('active');
             page1.classList.add('active');
-            // 重置状态
             isTransitioning = false;
             modalVisible = false;
             if(modal.classList.contains('show')) modal.classList.remove('show');
             if(modalAutoTimer) { clearTimeout(modalAutoTimer); modalAutoTimer = null; }
-            // 重新启动第一页的自动倒计时和弹屏
             burstBlessings(14);
             startAutoBless(); 
-            // 重置倒计时显示及定时器
             if(countdownInterval) clearInterval(countdownInterval);
             startFirstPageCountdown();
             scheduleFirstPageAutoEnter();
         });
         
-        // 确保信件字数足够300字以上
-        function ensureLetterLength() {
-            const letterDiv = document.getElementById('letterText');
-            let text = letterDiv.innerText || letterDiv.textContent;
-            let chineseChars = text.replace(/[^\u4e00-\u9fa5]/g, '');
-            if(chineseChars.length < 300) {
-                const addition = "\n\n妈妈，您的爱如春风化雨，润泽我心。愿您每一天都充满阳光和欢笑，我们永远爱您！";
-                letterDiv.innerHTML += addition;
-            }
-        }
-        
         // 初始化所有
         function init() {
             startAutoBless();
             startFestivalFloats();
-            ensureLetterLength();
             startFirstPageCountdown();
             scheduleFirstPageAutoEnter();
-            // 页面刚加载时弹出大量祝福
             setTimeout(() => {
                 if(page1.classList.contains('active')) {
                     burstBlessings(20);
